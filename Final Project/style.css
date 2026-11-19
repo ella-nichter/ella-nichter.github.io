@@ -653,3 +653,36 @@ main {
 #recommendation-cover-image {
     display: none;
 }
+
+/* HOME PAGE: CURRENTLY READING LAYOUT */
+
+#current-book-card {
+    display: flex !important;
+    flex-direction: row !important;
+    align-items: flex-start !important;
+    justify-content: flex-start !important;
+    gap: 50px !important;
+}
+
+.book-cover {
+    flex-shrink: 0;
+}
+
+#book-information {
+    flex: 1;
+    min-width: 0;
+    padding-top: 20px;
+}
+
+@media (max-width: 700px) {
+    #current-book-card {
+        flex-direction: column !important;
+        align-items: center !important;
+    }
+
+    #book-information {
+        width: 100%;
+        padding-top: 0;
+        text-align: center;
+    }
+}
