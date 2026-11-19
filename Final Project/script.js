@@ -201,7 +201,7 @@ function chooseVibe(vibe, button) {
     button.classList.add("selected-vibe");
 }
 
-function generateRecommendation() {
+async function generateRecommendation() {
     const recommendationTitle = document.getElementById("recommendation-title");
     const recommendationAuthor = document.getElementById("recommendation-author");
     const recommendationGenre = document.getElementById("recommendation-genre");
@@ -214,102 +214,86 @@ function generateRecommendation() {
         return;
     }
 
-    const bookRecommendations = {
-        Romance: [
-            {
-                title: "Book Lovers",
-                author: "Emily Henry",
-                cover: "https://covers.openlibrary.org/b/isbn/9780593334836-L.jpg"
-            },
-            {
-                title: "The Seven Husbands of Evelyn Hugo",
-                author: "Taylor Jenkins Reid",
-                cover: "https://covers.openlibrary.org/b/isbn/9781501139239-L.jpg"
-            }
-        ],
-
-        Thriller: [
-            {
-                title: "The Silent Patient",
-                author: "Alex Michaelides",
-                cover: "https://covers.openlibrary.org/b/isbn/9781250301697-L.jpg"
-            },
-            {
-                title: "The Housemaid",
-                author: "Freida McFadden",
-                cover: "https://covers.openlibrary.org/b/isbn/9781538742570-L.jpg"
-            }
-        ],
-
-        Fantasy: [
-            {
-                title: "The Night Circus",
-                author: "Erin Morgenstern",
-                cover: "https://covers.openlibrary.org/b/isbn/9780385534635-L.jpg"
-            },
-            {
-                title: "The Priory of the Orange Tree",
-                author: "Samantha Shannon",
-                cover: "https://covers.openlibrary.org/b/isbn/9781635570298-L.jpg"
-            }
-        ],
-
-        Mystery: [
-            {
-                title: "A Good Girl's Guide to Murder",
-                author: "Holly Jackson",
-                cover: "https://covers.openlibrary.org/b/isbn/9781984896393-L.jpg"
-            },
-            {
-                title: "The Thursday Murder Club",
-                author: "Richard Osman",
-                cover: "https://covers.openlibrary.org/b/isbn/9781984880986-L.jpg"
-            }
-        ],
-
-        "Science Fiction": [
-            {
-                title: "Dark Matter",
-                author: "Blake Crouch",
-                cover: "https://covers.openlibrary.org/b/isbn/9781101904220-L.jpg"
-            },
-            {
-                title: "The Martian",
-                author: "Andy Weir",
-                cover: "https://covers.openlibrary.org/b/isbn/9780553418026-L.jpg"
-            }
-        ],
-
-        Romantasy: [
-            {
-                title: "Fourth Wing",
-                author: "Rebecca Yarros",
-                cover: "https://covers.openlibrary.org/b/isbn/9781649374042-L.jpg"
-            },
-            {
-                title: "A Court of Thorns and Roses",
-                author: "Sarah J. Maas",
-                cover: "https://covers.openlibrary.org/b/isbn/9781635575552-L.jpg"
-            }
-        ]
+    const genreSearchTerms = {
+        Romance: "romance",
+        Thriller: "thriller",
+        Fantasy: "fantasy",
+        Mystery: "mystery",
+        "Science Fiction": "science fiction",
+        Romantasy: "romantic fantasy"
     };
 
-    const possibleBooks = bookRecommendations[selectedGenre];
-    const randomNumber = Math.floor(Math.random() * possibleBooks.length);
-    const chosenBook = possibleBooks[randomNumber];
+    const vibeSearchTerms = {
+        Cozy: "cozy",
+        Classic: "classics",
+        "Fall in Love": "love",
+        "High Stakes": "adventure",
+        "New Worlds": "imaginary worlds"
+    };
 
-    recommendationTitle.innerText = chosenBook.title;
+    const genreSearch = genreSearchTerms[selectedGenre];
+    const vibeSearch = vibeSearchTerms[selectedVibe];
 
-    recommendationAuthor.innerText =
-        "By " + chosenBook.author +
-        " — perfect for a " + selectedVibe.toLowerCase() + " reading mood.";
+    recommendationTitle.innerText = "Finding your next read...";
+    recommendationAuthor.innerText = "";
+    recommendationGenre.innerText = "";
+    recommendationCover.style.display = "none";
 
-    recommendationGenre.innerText = selectedGenre + " recommendation";
+    const searchQuery =
+        'subject:"' + genreSearch +
+        '" AND subject:"' + vibeSearch +
+        '" AND language:eng';
 
-    recommendationCover.src = chosenBook.cover;
-    recommendationCover.alt = "Cover of " + chosenBook.title;
-    recommendationCover.style.display = "block";
-  
+    const apiUrl =
+        "https://openlibrary.org/search.json?q=" +
+        encodeURIComponent(searchQuery) +
+        "&fields=title,author_name,cover_i&limit=30";
+
+    try {
+        const response = await fetch(apiUrl);
+        const data = await response.json();
+
+        let booksWithCovers = [];
+
+        for (let i = 0; i < data.docs.length; i++) {
+            const book = data.docs[i];
+
+            if (book.title && book.author_name && book.cover_i) {
+                booksWithCovers.push(book);
+            }
+        }
+
+        if (booksWithCovers.length === 0) {
+            recommendationTitle.innerText = "No match found — try another vibe!";
+            recommendationAuthor.innerText = "";
+            recommendationGenre.innerText = "";
+            return;
+        }
+
+        const randomNumber = Math.floor(Math.random() * booksWithCovers.length);
+        const chosenBook = booksWithCovers[randomNumber];
+
+        recommendationTitle.innerText = chosenBook.title;
+
+        recommendationAuthor.innerText =
+            "By " + chosenBook.author_name[0] +
+            " — chosen for a " + selectedVibe.toLowerCase() + " reading mood.";
+
+        recommendationGenre.innerText =
+            selectedGenre + " recommendation from Open Library";
+
+        recommendationCover.src =
+            "https://covers.openlibrary.org/b/id/" +
+            chosenBook.cover_i +
+            "-L.jpg";
+
+        recommendationCover.alt = "Cover of " + chosenBook.title;
+        recommendationCover.style.display = "block";
+    } catch (error) {
+        recommendationTitle.innerText = "Something went wrong. Try again!";
+        recommendationAuthor.innerText = "";
+        recommendationGenre.innerText = "";
+    }
 }
 
 /* STATS PAGE */
