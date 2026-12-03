@@ -652,3 +652,19 @@ main {
         grid-template-columns: 85px 1fr 30px;
     }
 }
+.delete-finished-book-button {
+    margin-top: 10px;
+    padding: 7px 12px;
+    border: 1px solid var(--earth);
+    border-radius: 18px;
+    color: var(--earth);
+    background-color: transparent;
+    cursor: pointer;
+    font-family: "Quicksand", Arial, sans-serif;
+    font-weight: bold;
+}
+
+.delete-finished-book-button:hover {
+    color: var(--soft-cream);
+    background-color: var(--earth);
+}

@@ -312,7 +312,13 @@ function updateBooksRead() {
 
     renderStats();
 }
+function deleteFinishedBook(bookIndex) {
+    finishedBooks.splice(bookIndex, 1);
 
+    localStorage.setItem("finishedBooks", JSON.stringify(finishedBooks));
+
+    updateBooksRead();
+}
 function renderStats() {
     const favoriteGenreDisplay = document.getElementById("favorite-genre-display");
     const genreChart = document.getElementById("genre-chart");
@@ -399,10 +405,19 @@ function renderStats() {
         details.classList.add("finished-book-details");
         details.innerText = "By " + book.author + " • " + book.genre;
 
-        bookItem.appendChild(title);
-        bookItem.appendChild(details);
+        const deleteButton = document.createElement("button");
+deleteButton.classList.add("delete-finished-book-button");
+deleteButton.innerText = "Remove";
 
-        finishedBooksList.appendChild(bookItem);
+deleteButton.addEventListener("click", function () {
+    deleteFinishedBook(i);
+});
+
+bookItem.appendChild(title);
+bookItem.appendChild(details);
+bookItem.appendChild(deleteButton);
+
+finishedBooksList.appendChild(bookItem);
     }
 }
 
